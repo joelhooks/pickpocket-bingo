@@ -1,4 +1,4 @@
-# Pickpocket Bingo
+# [![Pickpocket Bingo](docs/banner.png)](https://pickpocketbingo.com/paris/2ae9v9cg "Play the Paris card")
 
 [Make a travel bingo card](https://pickpocketbingo.com) or [play the Houston edition](https://pickpocketbingo.com/houston/2kv0c1tc).
 
