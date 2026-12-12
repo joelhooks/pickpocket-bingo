@@ -1,5 +1,7 @@
 import { Array as Arr, Effect, Order, Random } from "effect";
 
+import { places } from "./catalog.js";
+import type { Pool } from "./catalog.js";
 import { decks } from "./decks.js";
 import {
   centreIndex,
@@ -16,11 +18,23 @@ import type {
   SquareValue,
 } from "./model.js";
 
-const dealVersion = "pb1";
+// Six-character links from the original four decks predate city editions.
+const isOriginal = (id: DeckIdValue, seed: SeedValue) =>
+  seed.length === 6 && "original" in places[id];
+
+const quota: Readonly<Record<Pool, number>> = {
+  local: 10,
+  scene: 2,
+  theme: 4,
+  gear: 6,
+  street: 2,
+};
 
 const scoreSquare = (deck: DeckIdValue, seed: SeedValue, square: SquareValue) =>
   Random.next.pipe(
-    Random.withSeed(`${dealVersion}:${deck}:${seed}:${square.id}`),
+    Random.withSeed(
+      `${isOriginal(deck, seed) ? "pb1" : "pb2"}:${deck}:${seed}:${square.id}`
+    ),
     Effect.map((score) => ({ score, square }))
   );
 
@@ -29,27 +43,45 @@ const byScore = Order.mapInput(
   (scored: { readonly score: number }) => scored.score
 );
 
-/**
- * Deals the card for a deck and seed. Each square gets its own seeded score
- * and the card takes the lowest scores, so a link keeps its card when squares
- * are added to the deck: a new square replaces at most one cell.
- */
+// Rank independently within each pool. Shuffle separately so that small
+// pools with higher inclusion rates do not cluster at the end of the card.
 export const dealDeck = Effect.fn("game.dealDeck")(function* dealDeck(
   { id: deck, free, squares }: DeckValue,
   seed: SeedValue
 ): Effect.fn.Return<CardValue> {
-  const scored = yield* Effect.forEach(squares, (square) =>
+  const original = isOriginal(deck, seed);
+  const eligible = original
+    ? squares.filter(({ pool }) => pool === "local" || pool === "scene")
+    : squares;
+  const scored = yield* Effect.forEach(eligible, (square) =>
     scoreSquare(deck, seed, square)
   );
 
+  const remaining = { ...quota };
   const picked = Arr.sort(scored, byScore)
+    .filter(({ square }) => {
+      if (original) {
+        return true;
+      }
+      const pool = square.pool ?? "local";
+      if (remaining[pool] === 0) {
+        return false;
+      }
+      remaining[pool] -= 1;
+      return true;
+    })
     .slice(0, cellCount - 1)
     .map(({ square }) => square);
 
+  const ordered = original
+    ? picked
+    : yield* Random.shuffle(picked).pipe(
+        Random.withSeed(`pb2:layout:${deck}:${seed}`)
+      );
   const cells = [
-    ...picked.slice(0, centreIndex),
+    ...ordered.slice(0, centreIndex),
     free,
-    ...picked.slice(centreIndex),
+    ...ordered.slice(centreIndex),
   ];
 
   return { deck, seed, cells };
@@ -66,5 +98,5 @@ const seedCharacter = Random.nextIntBetween(0, seedAlphabet.length - 1).pipe(
 
 export const newSeed: Effect.Effect<SeedValue> = Effect.replicateEffect(
   seedCharacter,
-  seedLength
-).pipe(Effect.map((characters) => Seed.make(characters.join(""))));
+  seedLength - 1
+).pipe(Effect.map((characters) => Seed.make(`2${characters.join("")}`)));

@@ -2,7 +2,7 @@
   "name": "pickpocket-bingo",
   "version": "0.1.0",
   "private": true,
-  "description": "Bingo cards of petty-crime dares for tourists. A dark-comedy joke game built on the rat stack.",
+  "description": "Make, customize and share printable travel bingo cards for 60 cities. Built on the Rat Stack.",
   "license": "MIT",
   "type": "module",
   "scripts": {

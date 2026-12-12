@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "typecheck": "effect-tsrs diagnostics --project tsconfig.json --strict --type-check",
-    "plan": "alchemy plan --stage production",
-    "deploy": "alchemy deploy --stage production",
-    "destroy": "alchemy destroy --stage production"
+    "plan": "node catalog.ts && alchemy plan --stage production",
+    "deploy": "node catalog.ts && alchemy deploy --stage production",
+    "destroy": "alchemy destroy --stage production",
+    "catalog": "node catalog.ts"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.87",
     "@effect/platform-node": "4.2.0",
+    "@pickpocket-bingo/game": "workspace:*",
     "@pickpocket-bingo/web": "workspace:*",
     "alchemy": "2.0.0-beta.87",
     "effect": "4.2.0"

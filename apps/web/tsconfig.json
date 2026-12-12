@@ -9,12 +9,20 @@
           "@effect/vitest",
           "effect/ui/Command#make",
           "effect/ui/Component#noop",
+          "effect/ui/Subscription#make",
           "effect/ui/UiSchema#TaggedEnum",
           "effect/ui/html/BrowserHost#mount",
           "effect/ui/html/Html#H",
           "effect/ui/html/Html#component",
           "effect/ui/testing/Story#make",
-          "effect/ui/testing/Story#start"
+          "effect/ui/testing/Story#start",
+          "effect/http/HttpClient#get",
+          "effect/http/HttpClientResponse#filterStatusOk",
+          "effect/http/HttpClientResponse#schemaBodyJson",
+          "effect/http/FetchHttpClient#layer",
+          "effect/ui/html/HtmlServer#renderToHtml",
+          "effect/ui/html/HtmlServer#serializeState",
+          "effect/ui/html/HtmlHydrate#hydrate"
         ]
       }
     ],

@@ -1,55 +1,73 @@
 # Pickpocket Bingo
 
-Bingo cards of petty-crime dares for your holiday. Pick a destination, deal a card, tap a square when you've done it. Five in a row wins. It's parody: please don't actually do crimes.
+[Make a travel bingo card](https://pickpocketbingo.com) or [play the Houston edition](https://pickpocketbingo.com/houston/2kv0c1tc).
 
-Live at [pickpocketbingo.com](https://pickpocketbingo.com) once deployed.
+Pick a city and watch what passes by. An Astros cap, a Space Center bag, a tagged freeway pillar. Mark five in a row across, down or diagonally. The center is free. All 24 squares make a blackout.
 
-## Run it
+This is a parody game of observation. Leave strangers and their belongings alone. Stealing is wrong. Never damage property. The disclaimer and any destination warning appear on screen and in print.
 
-You need Node 24.18 or newer and pnpm 11.29 (`corepack enable` picks up the pinned version).
+## Play with a group
 
-```sh
-pnpm install
-pnpm dev        # Vite dev server for apps/web
-```
+- Choose one of 60 cities or four trip types. Each deal has a card number.
+- **Edit card** changes the location or any of the 24 labels. Clear a field to browse suggestions. Saving a blank field restores the original label. Editing a marked square clears just that mark.
+- **Share card** sends one layout with an empty scorecard for each player. Use this button to leave your marks out of the link. Copying the address bar can include progress.
+- **New card** deals fresh squares and keeps a custom name for the same destination. Back and Forward revisit previous deals with their marks.
+- **Print** fits the game and disclaimer on one portrait sheet of A4 or US Letter.
 
-Every card lives at `/<deck>/<seed>`, for example `/city/k3x9qp`. The same path always deals the same card. Progress rides in the hash, so a reload keeps your dabs and a shared link starts fresh.
+There are no accounts. Edits and marks live in the URL fragment after the `#`. Anyone with the full link can read them. The server receives only the path and query, so social previews show the underlying numbered deal. Avoid putting personal details in a card.
 
-## Check it
+## Development
 
-```sh
-pnpm check      # typecheck (effect-tsrs), lint (ultracite/oxlint), format (oxfmt)
-pnpm test       # vitest, including property tests for dealing and bingo lines
-pnpm build      # production build of the web app
-```
-
-A pre-commit hook runs `check` and `test`; a commit that fails them is refused. Agent harnesses (Pi, Claude Code, Cursor) also refuse attempts to skip the hook. A pre-commit and pre-push guard refuses private paths, because this repo is public.
-
-## Deploy it
-
-Infrastructure is an [Alchemy](https://alchemy.run) stack in `apps/infra/alchemy.run.ts`: one Cloudflare Worker serving the built app as static assets, on `pickpocketbingo.com`, with its own Alchemy state store.
+Use Node 24.18 or newer and pnpm 11.29.0. The repo pins the package manager for Corepack.
 
 ```sh
-CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... pnpm plan     # what would change
-CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... pnpm deploy   # apply it
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-The first deploy creates the state store Worker (`alchemy-state-store-pickpocket-bingo`). Never point this stack at a shared state store.
+Vite runs the client with the local catalog. The Cloudflare Worker adds server rendering, D1 suggestions, social images and search metadata in production.
 
-## Where things live
+```sh
+pnpm check
+pnpm test
+pnpm build
+```
 
-| Path | What |
+The checks cover Effect and TypeScript diagnostics, lint and formatting. Vitest exercises game properties, published deals, editing, sharing, navigation, Worker routes and PNG generation. Lefthook checks the index for private files on commit and push. It also runs the checks and tests before every commit.
+
+## Architecture
+
+The [Rat Stack](https://ratstack.sh) workspace uses Effect, Effect UI and Alchemy.
+
+| Path | Responsibility |
 | --- | --- |
-| `packages/game` | The game, in Effect: decks of squares, the seeded deal, bingo lines, share links. No DOM. |
-| `apps/web` | The screen, in Effect UI (`effect/ui/html`). Tapping, dealing, sharing, printing. |
-| `apps/infra` | The Alchemy stack that deploys it. |
-| `VISION.md` | What the game is for and what it isn't. |
-| `AGENTS.md` | Rules for agents working in this repo. |
+| `packages/game` | Catalog, deterministic deals, marks, lines and URL codecs without a DOM |
+| `apps/web` | Effect UI, browser commands and subscriptions, Worker rendering, social images and metadata |
+| `apps/infra` | Cloudflare Worker, custom domains, D1 migrations and catalog import |
 
-## Adding squares
+### Stable links and the catalog
 
-Squares live in `packages/game/src/decks.ts`. Give each one a new, permanent `id`: the deal hashes ids, so editing a square's text is safe, but changing or reusing an id changes every card that held it. Adding squares to a deck changes at most one cell of any existing card.
+A destination such as `/paris` deals a new card. A numbered URL such as `/paris/2j7gxhw9` always refers to a specific layout. The root serves World Tour. Search engines can discover the 64 editions through regular links and the sitemap. Numbered cards have their own Open Graph images and stay out of the search index.
 
-## Licence
+The published catalog lives in `packages/game/data/v2.json`. It has 2,624 distinct labels. Each edition contributes 28 items and 4 street scenes. Shared sets supply 192 travel items, 96 street scenes and 12 themes of 24 items each. Each edition uses three themes, giving it 392 eligible squares.
 
-MIT. See `LICENSE`.
+Version 2 scores each eligible ID with Effect Random and a seed. Each deal takes ten local items, two local street scenes, four theme items, six general items and two general street scenes. A second seeded shuffle positions them around the free space. Original six-character links for the four trip types retain their original ID order.
+
+Keep the published data and ID order frozen. Introduce a new deal version when changing an eligible pool. Route old seeds to their existing snapshot and keep the fixtures in `packages/game/test/golden.test.ts` passing.
+
+### Deploy
+
+The Alchemy stack in `apps/infra/alchemy.run.ts` uses its own state store. Its D1 database holds only the public catalog. The editor fetches suggestions by destination and falls back to the same bundled snapshot if D1 is unavailable.
+
+With scoped Cloudflare credentials supplied by the environment, run the following from the repo root.
+
+```sh
+ALCHEMY_PROFILE=pickpocket-bingo pnpm plan
+ALCHEMY_PROFILE=pickpocket-bingo pnpm run deploy
+```
+
+Both commands regenerate the deterministic catalog import under the ignored `.alchemy` directory. The production deployment builds the Worker and static assets, applies migrations and imports changed data. Check the live homepage, a numbered card, its `/og/<deck>/<seed>.png` image, `/api/catalog/<deck>` and `/sitemap.xml` after shipping.
+
+## License
+
+Project source is MIT licensed. See [LICENSE](LICENSE). Font and icon licenses are in [the asset licenses directory](apps/web/public/licenses/).

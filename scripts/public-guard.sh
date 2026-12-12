@@ -4,7 +4,7 @@
 # notes, Muster state or local credentials on GitHub.
 set -euo pipefail
 
-blocked='^(\.brain/|BRAIN\.md$|\.pi/(notes-bridge|muster)/|\.pi-subagents/|\.agent_sources/|\.env($|\.)|.*\.pem$)'
+blocked='(^|/)(\.brain/|BRAIN\.md$|\.pi/(notes-bridge|muster)/|\.pi-subagents/|\.agent[-_]sources/|\.muster/|\.seo/|\.alchemy/|\.env($|\.)|.*\.pem$)'
 
 found="$(git ls-files | grep -E "$blocked" || true)"
 

@@ -1,63 +1,51 @@
-import { freshMarks } from "@pickpocket-bingo/game/bingo";
 import { deal, newSeed } from "@pickpocket-bingo/game/card";
 import { defaultDeck } from "@pickpocket-bingo/game/decks";
-import { DeckId } from "@pickpocket-bingo/game/model";
-import {
-  cardPath,
-  marksHash,
-  parseCardPath,
-  parseMarksHash,
-} from "@pickpocket-bingo/game/share";
+import { DeckId, Seed } from "@pickpocket-bingo/game/model";
+import { parseCardPath, parseFragment } from "@pickpocket-bingo/game/share";
 import { Effect, Layer, Option, Schema } from "effect";
-import { BrowserHost } from "effect/ui/html";
+import { BrowserHost, HtmlHydrate } from "effect/ui/html";
 
 import { Bingo } from "./app.js";
 
 import "./styles.css";
 
-const deckFromPath = (pathname: string) =>
-  Schema.decodeUnknownOption(DeckId)(
-    pathname.split("/").find((part) => part !== "")
-  ).pipe(Option.getOrElse(() => defaultDeck));
-
-const startingCard = Effect.fn("bingo.startingCard")(function* startingCard(
-  pathname: string,
-  hash: string
-) {
-  const link = parseCardPath(pathname);
-
-  if (Option.isSome(link)) {
-    const card = yield* deal(link.value.deck, link.value.seed);
-
-    return { card, marks: parseMarksHash(hash) };
-  }
-
-  const seed = yield* newSeed;
-  const card = yield* deal(deckFromPath(pathname), seed);
-
-  return { card, marks: freshMarks };
-});
+const stateFromJson = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown))
+);
 
 const launch = Effect.gen(function* launch() {
   const root = document.querySelector("#app");
-
-  if (root === null) {
+  if (!(root instanceof HTMLElement)) {
     return yield* Effect.die("Pickpocket Bingo needs an #app element");
   }
-
-  const start = yield* startingCard(location.pathname, location.hash);
-
-  yield* Effect.sync(() => {
-    history.replaceState(
-      null,
-      "",
-      `${cardPath(start.card)}${marksHash(start.marks)}`
+  const { pathname, hash, origin } = location;
+  const link = parseCardPath(pathname);
+  const edition = Schema.decodeUnknownOption(DeckId)(pathname.split("/")[1]);
+  const deck = Option.isSome(link)
+    ? link.value.deck
+    : Option.getOrElse(edition, () => defaultDeck);
+  const serverSeed = Schema.decodeUnknownOption(Seed)(root.dataset.seed);
+  const seed = Option.isSome(link)
+    ? link.value.seed
+    : yield* Option.match(serverSeed, {
+        onNone: () => newSeed,
+        onSome: Effect.succeed,
+      });
+  const card = yield* deal(deck, seed);
+  const props = { card, origin, ...parseFragment(hash) };
+  const state = stateFromJson(document.querySelector("#state")?.textContent);
+  if (
+    hash === "" &&
+    Option.isSome(state) &&
+    Option.isSome(serverSeed) &&
+    seed === serverSeed.value
+  ) {
+    return yield* Layer.launch(
+      HtmlHydrate.hydrate(Bingo, props, root, state.value)
     );
-  });
-
-  return yield* Layer.launch(
-    BrowserHost.mount(Bingo, { ...start, origin: location.origin }, root)
-  );
+  }
+  root.replaceChildren();
+  return yield* Layer.launch(BrowserHost.mount(Bingo, props, root));
 });
 
 Effect.runFork(launch);

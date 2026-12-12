@@ -6,8 +6,8 @@ coverage/
 *.log
 .DS_Store
 .env
-.env.local
-.env.*.local
+.env.*
+*.pem
 
 # Private desk and agent state never goes in this public repo.
 .brain/
@@ -16,3 +16,6 @@ BRAIN.md
 .pi/muster/
 .pi-subagents/
 .agent_sources/
+.agent-sources/
+.seo/
+.muster/

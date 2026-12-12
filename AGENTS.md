@@ -1,6 +1,6 @@
 # Agents working in Pickpocket Bingo
 
-Read `VISION.md` first. It's a parody game: squares are dares and jokes, never real instructions.
+Read `VISION.md` first. The game is a straight-faced parody. Use concrete, observable items and existing street damage. Never direct players to steal, vandalize or approach strangers.
 
 ## This repo is public
 
@@ -19,14 +19,14 @@ Done means `pnpm check` and `pnpm test` pass. The pre-commit hook runs both. Nev
 ## Shape
 
 - `packages/game` holds the rules and data in Effect, with no DOM. Randomness goes through Effect's `Random` and `Random.withSeed`, never `Math.random`.
-- `apps/web` is the Effect UI app. Side effects (URL, clipboard, share, print, dealing) are Commands in `src/commands.ts`; `update` stays pure.
+- `apps/web` is the Effect UI app. Browser side effects and history subscriptions live in `src/commands.ts`. Keep `update` pure. The Worker renders the initial card and serves the public catalog and social images.
 - `apps/infra/alchemy.run.ts` is the only deploy definition. It uses its own state store; never the shared one.
 
 ## Rules that protect shared links
 
-- A card is `/<deck>/<seed>`. Each square is scored by `Random.withSeed(<version>:<deck>:<seed>:<square id>)`.
-- Square ids are permanent. Editing text is fine; renaming or reusing an id changes old cards.
-- `packages/game/test/golden.test.ts` pins one published card. If it fails after a dependency bump, the bump changed every shared link: stop and raise it.
+- A numbered card is `/<deck>/<seed>`. A separate fragment carries optional custom text and marks. Keep these out of the Worker, database and preview images.
+- Preserve the original six-character trip decks. Preserve the published version 2 snapshot in `packages/game/data/v2.json`, including order and theme assignments. A pool change needs a new version and a decoder for existing seeds.
+- `packages/game/test/golden.test.ts` pins the original deal, a version 2 board and the catalog. If a dependency bump changes the results, stop and investigate before shipping.
 
 ## Pins
 
