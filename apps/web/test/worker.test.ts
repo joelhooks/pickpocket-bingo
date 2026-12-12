@@ -4,8 +4,10 @@ import { decks } from "@pickpocket-bingo/game/decks";
 import { Effect, Schema } from "effect";
 
 import shell from "../index.html?raw";
+import symbols from "../public/symbols.svg?raw";
 import { editionPath, site } from "../src/metadata.js";
 import { Suggestions } from "../src/model.js";
+import { symbolFor } from "../src/symbols.js";
 import { disclaimer } from "../src/view.js";
 import worker from "../src/worker.js";
 
@@ -39,6 +41,16 @@ const request = (path: string, method = "GET") =>
 const body = (response: Response) => Effect.promise(() => response.text());
 
 describe("public site", () => {
+  it("ships an icon for every catalog entry and custom label fallback", () => {
+    const names = new Set([
+      symbolFor("Custom"),
+      ...catalog.map(({ text }) => symbolFor(text)),
+    ]);
+    for (const name of names) {
+      expect(symbols).toContain(`<symbol id="${name}"`);
+    }
+  });
+
   it.effect(
     "renders the game and destination links before JavaScript runs",
     () =>
@@ -57,6 +69,12 @@ describe("public site", () => {
         expect(html).toContain('type="application/ld+json"');
         expect(html).toContain('id="state"');
         expect(html).toContain(disclaimer);
+        expect(html).toContain('aria-label="Reset marks"');
+        for (const match of html.matchAll(
+          /href="\/symbols\.svg#(?<name>[^"]+)"/gu
+        )) {
+          expect(symbols).toContain(`<symbol id="${match.groups?.name}"`);
+        }
         expect(html.match(/aria-pressed=/gu)).toHaveLength(25);
         expect(html.match(/<a href=/gu)).toHaveLength(deckIds.length);
         expect(html).not.toContain("<!-- head:");

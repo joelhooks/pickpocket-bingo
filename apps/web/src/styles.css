@@ -522,6 +522,7 @@ select:hover {
   outline-offset: -4px;
 }
 .cell.free {
+  opacity: 1;
   cursor: default;
 }
 .free-stamp {
@@ -611,7 +612,7 @@ select:hover {
   min-height: 32px;
   margin-block: -5px;
 }
-.clear[aria-disabled="true"] {
+.clear:disabled {
   opacity: 0.58;
   cursor: default;
 }
@@ -780,7 +781,7 @@ body:has(.modal[open]) {
   min-height: 46px;
   padding: 0 20px;
 }
-.modal-foot .action[aria-disabled="true"] {
+.modal-foot .action:disabled {
   opacity: 0.5;
 }
 .modal [role="alert"] {

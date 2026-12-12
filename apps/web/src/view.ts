@@ -173,7 +173,7 @@ const cell = (
     .key(`${model.card.seed}-${index}`)
     .attr("type", "button")
     .attr("aria-pressed", marked ? "true" : "false")
-    .attr("aria-disabled", free ? "true" : "false")
+    .disabled(free)
     .attr("aria-label", free ? "Free space" : label)
     .class(
       "cell",
@@ -214,9 +214,9 @@ const gameStatus = (h: BingoHtml, model: Model) => {
       ),
     h.button
       .attr("type", "button")
-      .attr("aria-label", "Clear marks")
+      .attr("aria-label", "Reset marks")
       .class("clear")
-      .attr("aria-disabled", count === 0 ? "true" : "false")
+      .disabled(count === 0)
       .on("click", Msg.ResetMarks())
       .children(icon(h, "rotate-ccw"), "Reset")
   );
@@ -337,7 +337,7 @@ const editor = (h: BingoHtml, model: Model, draft: EditorValue) => {
           h.button
             .attr("type", "submit")
             .class("action deal")
-            .attr("aria-disabled", error === "" ? "false" : "true")
+            .disabled(error !== "")
             .children("Save card")
         )
       )
