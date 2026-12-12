@@ -1,0 +1,276 @@
+:root {
+  --ink: #141414;
+  --paper: #ffffff;
+  --muted: #5f5f5f;
+  --rule: #141414;
+  --dauber: #d6006e;
+  --dauber-wash: rgb(214 0 110 / 14%);
+  --dauber-blot: rgb(214 0 110 / 62%);
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 0.75rem 2.5rem;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 11vw, 4rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0.4rem 0 1rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.decks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.deck {
+  padding: 0.45rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deck[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.card {
+  border: 3px solid var(--rule);
+  padding: 0.75rem 0.5rem 0.5rem;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0 0.25rem 0.5rem;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.letters,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.letters span {
+  text-align: center;
+  font-size: clamp(1.6rem, 8vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--dauber);
+}
+
+.grid {
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(4.5rem, 19vw, 7.5rem);
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: clamp(0.62rem, 2.75vw, 0.9rem);
+  line-height: 1.15;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-text {
+  position: relative;
+  z-index: 1;
+}
+
+.cell::before {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(84%, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dauber-blot);
+  content: "";
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 120ms ease-out;
+}
+
+.cell.marked::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cell.won {
+  background: var(--dauber-wash);
+}
+
+.cell.free {
+  font-weight: 700;
+  cursor: default;
+}
+
+.cell:focus-visible,
+.deck:focus-visible,
+.actions button:focus-visible {
+  outline: 3px solid var(--dauber);
+  outline-offset: 2px;
+}
+
+.card-foot {
+  margin: 0.5rem 0.25rem 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 1rem 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.status.won {
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-weight: 900;
+  color: var(--dauber);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actions button {
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  background: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions .primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.share-note {
+  min-height: 1.4em;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell::before {
+    transition: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .lede,
+  .decks,
+  .status,
+  .actions,
+  .share-note,
+  footer {
+    display: none;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .masthead h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cell {
+    min-height: 1.15in;
+    font-size: 0.85rem;
+  }
+
+  .cell::before,
+  .cell.marked::before {
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  .cell.free::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .cell.won {
+    background: none;
+  }
+
+  .letters span,
+  .cell::before {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

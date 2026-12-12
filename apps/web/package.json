@@ -1,0 +1,25 @@
+{
+  "name": "@pickpocket-bingo/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "effect-tsrs diagnostics --project tsconfig.json --strict --type-check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pickpocket-bingo/game": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.2.0",
+    "@types/node": "24.19.4",
+    "jsdom": "31.0.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

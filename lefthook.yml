@@ -1,0 +1,16 @@
+# Every commit runs the whole floor. Agents can't skip it:
+# scripts/vcs-command-policy.js refuses hook bypasses in Pi, Claude Code and Cursor.
+pre-commit:
+  parallel: false
+  commands:
+    public-guard:
+      run: bash scripts/public-guard.sh
+    check:
+      run: pnpm check
+    test:
+      run: pnpm test
+
+pre-push:
+  commands:
+    public-guard:
+      run: bash scripts/public-guard.sh

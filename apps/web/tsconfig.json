@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"],
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": [
+          "@effect/vitest",
+          "effect/ui/Command#make",
+          "effect/ui/Component#noop",
+          "effect/ui/UiSchema#TaggedEnum",
+          "effect/ui/html/BrowserHost#mount",
+          "effect/ui/html/Html#H",
+          "effect/ui/html/Html#component",
+          "effect/ui/testing/Story#make",
+          "effect/ui/testing/Story#start"
+        ]
+      }
+    ],
+    "allowImportingTsExtensions": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"]
+  }
+}
